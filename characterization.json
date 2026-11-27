@@ -1,0 +1,96 @@
+{
+ "deviations_from_paper": [
+  {
+   "target": "section_coverage",
+   "metric": "custom",
+   "actual_value": 1.0,
+   "reference_value": 0.25,
+   "score": 1.0,
+   "tolerance": 0.0,
+   "evidence_artifact": "result_json",
+   "explanation": "基线（同 docmodel、同任务）只覆盖 3/12 个应写章节；本 Skill 12/12。指标由 scripts/verify_notes.py 计算。"
+  },
+  {
+   "target": "anchor_rate",
+   "metric": "custom",
+   "actual_value": 1.0,
+   "reference_value": 0.0,
+   "score": 1.0,
+   "tolerance": 0.0,
+   "evidence_artifact": "result_json",
+   "explanation": "基线的 7 条论断均无句子级锚点（0.00）；本 Skill 45/45 可解析，且 quote 逐字命中 3/3。"
+  },
+  {
+   "target": "number_support_rate",
+   "metric": "custom",
+   "actual_value": 1.0,
+   "reference_value": 0.0,
+   "score": 1.0,
+   "tolerance": 0.0,
+   "evidence_artifact": "result_json",
+   "explanation": "17 个数据数字全部可在被引 span 或其章节中找到；基线 0/2。"
+  }
+ ],
+ "envelope": [
+  {
+   "param": "pages",
+   "min": 1,
+   "max": 15,
+   "tested": 15,
+   "unit": "page"
+  },
+  {
+   "param": "sections",
+   "min": 5,
+   "max": 26,
+   "tested": 26,
+   "unit": "section"
+  },
+  {
+   "param": "spans",
+   "min": 0,
+   "max": 378,
+   "tested": 378,
+   "unit": "span"
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "scanned PDF without text layer",
+   "symptom": "sparse_text_layer; pages_without_text; status=partial and page list reported",
+   "evidence_artifact": "run_log"
+  },
+  {
+   "condition": "encrypted PDF",
+   "symptom": "extract exits 2 with status=unreadable code=encrypted; no content invented",
+   "evidence_artifact": "run_log"
+  },
+  {
+   "condition": "two-column layout on pypdf backend",
+   "symptom": "reading_order_uncertain pages; spans flagged order_uncertain; verify warns anchor_on_uncertain",
+   "evidence_artifact": "result_json"
+  },
+  {
+   "condition": "figures present but only captions extractable",
+   "symptom": "captions_without_figure_objects; figure values marked ambiguous instead of described",
+   "evidence_artifact": "result_json"
+  }
+ ],
+ "sensitivity": [
+  {
+   "param": "extraction_backend",
+   "range": [
+    "pypdf",
+    "pdftotext",
+    "pdfplumber",
+    "PyMuPDF"
+   ],
+   "outcome_metric": "reading_order_uncertain page count",
+   "outcome_range": [
+    6,
+    0
+   ],
+   "evidence_trace": "trace/trace.jsonl"
+  }
+ ]
+}

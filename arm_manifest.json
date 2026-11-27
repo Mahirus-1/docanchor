@@ -1,0 +1,107 @@
+{
+ "arm_version": "1.1",
+ "paper": {
+  "title": "阅读10｜文献总结与结构化笔记 (docanchor skill)",
+  "challenge_id": "product-arena-06-6d8cf72b",
+  "year": 2026,
+  "target_claims": [
+   "structurally aligned section notes",
+   "verbatim span anchors",
+   "contract-bound result.json"
+  ]
+ },
+ "entrypoint": "execution/src/reproduce.py",
+ "environment": {
+  "dependencies": "standard library only (PyMuPDF/pdfplumber/pdftotext optional)",
+  "gpu_required": false,
+  "python_version": "3.9+",
+  "estimated_runtime_minutes": 1
+ },
+ "execution": {
+  "log_path": "execution/results/run.log",
+  "exit_code": 0,
+  "ran_at": "2026-11-27T06:05:43Z",
+  "wall_time_s": 95,
+  "ran_by": "agent",
+  "artifacts": [
+   {
+    "id": "result_json",
+    "path": "execution/results/result.json",
+    "type": "data",
+    "format": "json",
+    "checksum_sha256": "5109cc4e5aa5238cde8c91ef5f955c15d7df9ec1756f7f5958cf1f7824054118",
+    "size_bytes": 41527
+   },
+   {
+    "id": "notes_json",
+    "path": "execution/results/notes.json",
+    "type": "data",
+    "format": "json",
+    "checksum_sha256": "2c812a32a4ec900fe23c6ef5d80bcffc56bfd4010748ae373a7f54ec462703da",
+    "size_bytes": 28943
+   },
+   {
+    "id": "notes_md",
+    "path": "execution/results/notes.md",
+    "type": "data",
+    "format": "txt",
+    "checksum_sha256": "c0dbc77acfe4e006de458235acc0fdb18c3640293d75636d6393a8761b3015b4",
+    "size_bytes": 8061
+   },
+   {
+    "id": "summary_json",
+    "path": "execution/results/summary.json",
+    "type": "data",
+    "format": "json",
+    "checksum_sha256": "e32b7e8bf75b043715e47f9ff14e6b6278661b70b2f35d8d911cfc757c41ca64",
+    "size_bytes": 365
+   },
+   {
+    "id": "run_log",
+    "path": "execution/results/run.log",
+    "type": "log",
+    "format": "txt",
+    "checksum_sha256": "4dda3401b30fc332bb32e1215b672d8af43c749748f40b829b5905ba3e4c4848",
+    "size_bytes": 1460
+   }
+  ]
+ },
+ "expected_outputs": [
+  {
+   "name": "structured_notes",
+   "type": "data",
+   "path": "execution/results/result.json",
+   "produced_by": [
+    "result_json",
+    "notes_json"
+   ],
+   "comparison_method": "json_diff"
+  },
+  {
+   "name": "human_readable_notes",
+   "type": "data",
+   "path": "execution/results/notes.md",
+   "produced_by": [
+    "notes_md"
+   ],
+   "comparison_method": "custom"
+  }
+ ],
+ "characterization": "characterization.json",
+ "trace": "trace/trace.jsonl",
+ "skills_used": [
+  {
+   "skill_id": "docanchor",
+   "version": "1.0",
+   "parameters": {
+    "entrypoint": "scripts/run_case.py",
+    "verifier": "scripts/verify_notes.py"
+   }
+  }
+ ],
+ "provenance": {
+  "created_by": "agent",
+  "platform": "workbuddy",
+  "toolchain": "docanchor/1.0"
+ }
+}

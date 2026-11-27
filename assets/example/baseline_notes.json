@@ -1,0 +1,82 @@
+{
+ "schema": "docnote/0.1-baseline",
+ "case_id": "demo-001",
+ "paper_card": {
+  "research_question": {
+   "value": "该论文研究序列转换模型的结构改进。",
+   "status": "reported"
+  },
+  "data": {
+   "value": "使用了机器翻译数据集。",
+   "status": "reported"
+  },
+  "method": {
+   "value": "提出了一种新的网络架构，取得了很好的效果。",
+   "status": "reported"
+  },
+  "main_findings": [
+   {
+    "text": "模型性能优于已有方法，训练效率更高。",
+    "status": "reported"
+   }
+  ],
+  "limitations": {
+   "value": "未来可扩展到其他任务。",
+   "status": "reported"
+  }
+ },
+ "section_notes": [
+  {
+   "section_id": "sec:02",
+   "title": "摘要",
+   "key_points": [
+    {
+     "text": "提出 Transformer 架构，在翻译任务上取得领先结果。"
+    }
+   ]
+  },
+  {
+   "section_id": "sec:03",
+   "title": "引言",
+   "key_points": [
+    {
+     "text": "指出循环模型难以并行，提出用注意力替代。"
+    }
+   ]
+  },
+  {
+   "section_id": "sec:05",
+   "title": "模型结构",
+   "key_points": [
+    {
+     "text": "编码器解码器各 6 层，使用多头注意力。"
+    }
+   ]
+  },
+  {
+   "section_id": "sec:24",
+   "title": "结论",
+   "key_points": [
+    {
+     "text": "在两个翻译任务上达到新的最好水平。"
+    }
+   ]
+  }
+ ],
+ "knowledge_points": [
+  {
+   "term": "Transformer",
+   "definition": "一种新的序列转换模型",
+   "type": "method"
+  }
+ ],
+ "answers": [
+  {
+   "question_id": "q1",
+   "question": "英德任务主结果？",
+   "answer": "约 28 BLEU，优于此前方法。",
+   "status": "answered"
+  }
+ ],
+ "uncertainty": {}
+}

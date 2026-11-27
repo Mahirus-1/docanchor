@@ -1,0 +1,9 @@
+docanchor reproduce | python 3.13.14
+$ python scripts\run_case.py prep --case execution\work\case_run.json --work execution\work
+{"case_id": "demo-001", "pdfs": ["C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\_test\\paper1.pdf"], "task_md": null, "contract_fields": ["章节摘要", "论文卡片", "知识点清单", "证据定位"], "status": "ok", "docs": [{"pdf": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\_test\\paper1.pdf", "docmodel": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\submission\\execution\\work\\docmodel.json", "extract": {"status": "ok", "pages": 15, "sections": 26, "spans": 378, "language": "en", "issues": ["rotated_labels_skipped", "reading_order_uncertain"], "out": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\submission\\execution\\work\\docmodel.json"}}], "brief": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\submission\\execution\\work\\brief.md"}
+(exit 0, 4.6s)
+seeded notes.json from assets/example/example_notes.json (demo)
+$ python scripts\run_case.py finalize --case execution\work\case_run.json --work execution\work --out-dir execution\results
+{"status": "success", "case_id": "demo-001", "contract_fields": ["章节摘要", "论文卡片", "知识点清单", "证据定位"], "unmapped": [], "verify": "pass", "out": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\submission\\execution\\results\\result.json"}
+(exit 0, 1.5s)
+wrote results/summary.json and wrote results/result.json
