@@ -1,0 +1,1294 @@
+{
+ "case_id": "demo-001",
+ "章节摘要": [
+  {
+   "section_id": "sec:02",
+   "title": "Abstract",
+   "level": 1,
+   "page_range": [
+    1,
+    1
+   ],
+   "purpose": {
+    "text": "用一段话交代问题、方法与两个翻译任务上的量化结果。",
+    "span_ids": [
+     "s0005",
+     "s0007"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "主流序列转换模型依赖复杂的循环或卷积网络，并以注意力连接编码器与解码器。",
+     "span_ids": [
+      "s0005",
+      "s0006"
+     ],
+     "quote": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder."
+    },
+    {
+     "text": "Transformer 仅基于注意力，不用循环与卷积。",
+     "span_ids": [
+      "s0007"
+     ]
+    },
+    {
+     "text": "英德 28.4 BLEU；英法单模型 41.8 BLEU。",
+     "span_ids": [
+      "s0009",
+      "s0010"
+     ]
+    }
+   ],
+   "carries": "摘要给出的两个数字在 §6.1 被重新报告，阅读时需对照（见 conflicts）。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:03",
+   "title": "1 Introduction",
+   "level": 1,
+   "page_range": [
+    2,
+    2
+   ],
+   "purpose": {
+    "text": "把循环模型的顺序计算设定为瓶颈，由此导出对并行化的需求。",
+    "span_ids": [
+     "s0026"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "循环模型沿符号位置分解计算，隐藏状态递推导致样本内无法并行。",
+     "span_ids": [
+      "s0024",
+      "s0025",
+      "s0026"
+     ],
+     "quote": "Recurrent models typically factor computation along the symbol positions of the input and output sequences."
+    },
+    {
+     "text": "已有工作通过因子分解与条件计算提升效率，但顺序计算的约束仍在。",
+     "span_ids": [
+      "s0027"
+     ]
+    }
+   ],
+   "carries": "把“顺序计算”确立为问题后，§2 转向已有并行化尝试及其代价。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:04",
+   "title": "2 Background",
+   "level": 1,
+   "page_range": [
+    2,
+    2
+   ],
+   "purpose": {
+    "text": "综述以卷积减少顺序计算的相关工作，并指出其路径长度代价。",
+    "span_ids": [
+     "s0033"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "ConvS2S/ByteNet 等以卷积并行计算隐表示，但关联两个位置的算子数随距离线性或对数增长。",
+     "span_ids": [
+      "s0033",
+      "s0034"
+     ],
+     "quote": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks "
+    },
+    {
+     "text": "Transformer 将这一算子数降为常数，代价是有效分辨率下降，需多头注意力补偿。",
+     "span_ids": [
+      "s0036"
+     ]
+    }
+   ],
+   "carries": "为 §3 的多头注意力设计提供动机：常数路径长度需要多子空间来补偿分辨率。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:06",
+   "title": "3.1 Encoder and Decoder Stacks",
+   "level": 2,
+   "page_range": [
+    3,
+    3
+   ],
+   "purpose": {
+    "text": "定义编码器与解码器的层数与子层结构。",
+    "span_ids": [
+     "s0048"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "编码器由 N=6 个相同层堆叠，每层含多头自注意力与位置式前馈两个子层。",
+     "span_ids": [
+      "s0048",
+      "s0050"
+     ],
+     "quote": "Encoder: The encoder is composed of a stack of N = 6 identical layers."
+    },
+    {
+     "text": "每个子层外接残差连接与层归一化，输出为 LayerNorm(x + Sublayer(x))；为便于残差，所有子层与嵌入层输出维度一致。",
+     "span_ids": [
+      "s0051",
+      "s0052",
+      "s0053"
+     ]
+    }
+   ],
+   "carries": "给出骨架后，§3.2 展开其中的注意力子层。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:12",
+   "title": "3.4 Embeddings and Softmax",
+   "level": 2,
+   "page_range": [
+    5,
+    5
+   ],
+   "purpose": {
+    "text": "说明词嵌入、输出层与权重共享。",
+    "span_ids": [
+     "s0114"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "输入/输出 token 使用学习到的嵌入，解码输出经线性变换与 softmax 得到下一 token 概率。",
+     "span_ids": [
+      "s0114",
+      "s0115"
+     ]
+    },
+    {
+     "text": "两个嵌入层与 pre-softmax 线性变换共享同一权重矩阵；嵌入层权重乘以 sqrt(d_model)。",
+     "span_ids": [
+      "s0116",
+      "s0117"
+     ]
+    }
+   ],
+   "carries": "权重共享与缩放是复现时的必设项，直接决定与 §6 数字的可比性。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:13",
+   "title": "3.5 Positional Encoding",
+   "level": 2,
+   "page_range": [
+    6,
+    6
+   ],
+   "purpose": {
+    "text": "在无循环无卷积的结构中注入序列顺序信息。",
+    "span_ids": [
+     "s0123"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "把位置编码加到编码器与解码器底部的输入嵌入上，维度与 d_model 相同以便相加。",
+     "span_ids": [
+      "s0124",
+      "s0125"
+     ]
+    },
+    {
+     "text": "本文采用不同频率的正弦与余弦函数作为固定位置编码。",
+     "span_ids": [
+      "s0127"
+     ]
+    }
+   ],
+   "carries": "补齐顺序信息后，§4 转向与循环/卷积结构的定量比较。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:14",
+   "title": "4 Why Self-Attention",
+   "level": 1,
+   "page_range": [
+    6,
+    6
+   ],
+   "purpose": {
+    "text": "以三个指标比较自注意力层与循环层、卷积层。",
+    "span_ids": [
+     "s0139",
+     "s0141"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "比较维度为：每层计算复杂度、可并行程度（最少顺序操作数）、长程依赖的路径长度。",
+     "span_ids": [
+      "s0142",
+      "s0143",
+      "s0144"
+     ]
+    }
+   ],
+   "carries": "该比较给出选择自注意力的理由，其代价（序列长度的二次复杂度）在超长序列场景需另行处理。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:19",
+   "title": "5.4 Regularization",
+   "level": 2,
+   "page_range": [
+    7,
+    8
+   ],
+   "purpose": {
+    "text": "列出训练期使用的三种正则化手段。",
+    "span_ids": [
+     "s0181"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "训练中使用三类正则化（原文以列表展开，本笔记未逐项锚定）。",
+     "span_ids": [
+      "s0181"
+     ]
+    }
+   ],
+   "carries": "正则化设置属于复现前提：换掉 dropout 或标签平滑会改变 §6 的可比性。",
+   "status": "partial"
+  },
+  {
+   "section_id": "sec:21",
+   "title": "6.1 Machine Translation",
+   "level": 2,
+   "page_range": [
+    8,
+    8
+   ],
+   "purpose": {
+    "text": "在两个 WMT 2014 任务上报告与先前最佳模型的比较。",
+    "span_ids": [
+     "s0198"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "英德任务上 big 模型优于此前最佳模型（含集成）。",
+     "span_ids": [
+      "s0198"
+     ]
+    },
+    {
+     "text": "英法任务上 big 模型 BLEU 为 41.0；其 dropout 取 0.1 而非 0.3。",
+     "span_ids": [
+      "s0202",
+      "s0203"
+     ]
+    },
+    {
+     "text": "训练在 8 块 P100 上耗时 3.5 天。",
+     "span_ids": [
+      "s0200"
+     ]
+    }
+   ],
+   "carries": "与摘要的 41.8 不一致，见 conflicts；引用数字时应按章节注明出处。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:22",
+   "title": "6.2 Model Variations",
+   "level": 2,
+   "page_range": [
+    8,
+    9
+   ],
+   "purpose": {
+    "text": "以消融方式衡量各组件对性能的贡献。",
+    "span_ids": [
+     "s0212"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "通过改变基础模型的若干设定并在 newstest2013 上测 BLEU 来做消融。",
+     "span_ids": [
+      "s0212",
+      "s0216"
+     ]
+    },
+    {
+     "text": "表中困惑度按 wordpiece 计，不能与按词计的困惑度直接比较。",
+     "span_ids": [
+      "s0217"
+     ]
+    }
+   ],
+   "carries": "消融表是判断“哪个组件真正起作用”的唯一依据，引用时须连同度量口径一起引。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:23",
+   "title": "6.3 English Constituency Parsing",
+   "level": 2,
+   "page_range": [
+    9,
+    9
+   ],
+   "purpose": {
+    "text": "检验模型能否迁移到翻译以外的结构化任务。",
+    "span_ids": [
+     "s0229"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "该任务输出受强结构约束且显著长于输入，小数据条件下 RNN 序列到序列模型难以达到 SOTA。",
+     "span_ids": [
+      "s0230",
+      "s0231"
+     ]
+    },
+    {
+     "text": "在 PTB 的 WSJ 部分（约 40K 句）训练 4 层、d_model=1024 的模型，并另做半监督设置。",
+     "span_ids": [
+      "s0232",
+      "s0233"
+     ]
+    }
+   ],
+   "carries": "把结论从翻译扩展到解析任务，是“仅注意力可通用”这一主张的旁证。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:24",
+   "title": "7 Conclusion",
+   "level": 1,
+   "page_range": [
+    10,
+    10
+   ],
+   "purpose": {
+    "text": "收束主张：首个完全基于注意力的序列转换模型，并提出后续方向。",
+    "span_ids": [
+     "s0250"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "Transformer 是首个完全基于注意力、去掉循环的序列转换模型，训练显著更快。",
+     "span_ids": [
+      "s0250",
+      "s0251"
+     ]
+    },
+    {
+     "text": "两个 WMT 2014 任务均取得新的 state of the art；英德任务上超过此前所有集成模型。",
+     "span_ids": [
+      "s0252",
+      "s0253"
+     ]
+    }
+   ],
+   "carries": "结论只覆盖文本模态的翻译与解析；跨模态仍是计划而非结果。",
+   "status": "reported"
+  }
+ ],
+ "论文卡片": {
+  "title": {
+   "value": "Attention Is All You Need",
+   "status": "reported",
+   "span_ids": []
+  },
+  "research_question": {
+   "value": "能否完全去掉循环与卷积、仅用注意力机制完成序列转换，并在质量与并行度上同时优于循环模型？",
+   "status": "reported",
+   "span_ids": [
+    "s0007",
+    "s0026"
+   ]
+  },
+  "data": {
+   "value": "WMT 2014 英德与英法机器翻译任务（作为主张成立的主要实证场景）。",
+   "status": "reported",
+   "span_ids": [
+    "s0008"
+   ]
+  },
+  "method": {
+   "value": "提出 Transformer：编码器/解码器各由 N=6 个相同层堆叠，每层含多头自注意力与前馈子层，子层外接残差连接与层归一化。",
+   "status": "reported",
+   "span_ids": [
+    "s0048",
+    "s0050",
+    "s0051"
+   ]
+  },
+  "main_findings": [
+   {
+    "text": "在 WMT 2014 英德任务上达到 28.4 BLEU，超过此前最佳结果（含集成模型）。",
+    "status": "reported",
+    "span_ids": [
+     "s0009"
+    ],
+    "quote": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU."
+   },
+   {
+    "text": "模型更易并行、训练所需时间显著更少。",
+    "status": "reported",
+    "span_ids": [
+     "s0008",
+     "s0251"
+    ],
+    "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."
+   }
+  ],
+  "limitations": {
+   "value": "论文没有独立的局限性章节；§7 以未来工作表述边界（尚未验证文本以外的输入输出模态）。",
+   "status": "not_reported",
+   "span_ids": []
+  }
+ },
+ "知识点清单": [
+  {
+   "id": "kp01",
+   "term": "Transformer",
+   "aliases": [
+    "Transformer model",
+    "the Transformer"
+   ],
+   "type": "method",
+   "definition": "仅由注意力机制构成的序列转换架构，不含循环与卷积。",
+   "section_id": "sec:02",
+   "span_ids": [
+    "s0007"
+   ]
+  },
+  {
+   "id": "kp02",
+   "term": "self-attention",
+   "aliases": [
+    "intra-attention",
+    "自注意力"
+   ],
+   "type": "concept",
+   "definition": "把同一序列内不同位置相互关联、以计算该序列表示的注意力机制。",
+   "section_id": "sec:04",
+   "span_ids": [
+    "s0037"
+   ]
+  },
+  {
+   "id": "kp03",
+   "term": "multi-head attention",
+   "aliases": [
+    "多头注意力"
+   ],
+   "type": "method",
+   "definition": "并行多组注意力以补偿加权平均造成的有效分辨率下降（§3.2 展开）。",
+   "section_id": "sec:04",
+   "span_ids": [
+    "s0036"
+   ]
+  },
+  {
+   "id": "kp04",
+   "term": "positional encoding",
+   "aliases": [
+    "位置编码"
+   ],
+   "type": "concept",
+   "definition": "加到输入嵌入上的位置信号，维度与 d_model 相同，使无循环结构能利用顺序。",
+   "section_id": "sec:13",
+   "span_ids": [
+    "s0124",
+    "s0125"
+   ]
+  },
+  {
+   "id": "kp05",
+   "term": "BLEU",
+   "aliases": [
+    "BLEU score"
+   ],
+   "type": "metric",
+   "definition": "机器翻译质量指标；本文在 WMT 2014 英德/英法上报告其值。",
+   "section_id": "sec:02",
+   "span_ids": [
+    "s0009"
+   ]
+  }
+ ],
+ "证据定位": [
+  {
+   "span_id": "s0005",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder.",
+   "sha1": "c7a5087dec49"
+  },
+  {
+   "span_id": "s0006",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "The best performing models also connect the encoder and decoder through an attention mechanism.",
+   "sha1": "0a3c3bffa088"
+  },
+  {
+   "span_id": "s0007",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
+   "sha1": "2a73d7cee96a"
+  },
+  {
+   "span_id": "s0008",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.",
+   "sha1": "76cba4ea7ece"
+  },
+  {
+   "span_id": "s0009",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU.",
+   "sha1": "fc016eaafac1"
+  },
+  {
+   "span_id": "s0010",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature.",
+   "sha1": "155562c2bb2b"
+  },
+  {
+   "span_id": "s0024",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "Recurrent models typically factor computation along the symbol positions of the input and output sequences.",
+   "sha1": "0a6c4325d29c"
+  },
+  {
+   "span_id": "s0025",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "Aligning the positions to steps in computation time, they generate a sequence of hidden states h t , as a function of the previous hidden state h t − 1 and the input for position t .",
+   "sha1": "2ecdc0f704fc"
+  },
+  {
+   "span_id": "s0026",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples.",
+   "sha1": "08fff003d674"
+  },
+  {
+   "span_id": "s0027",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter.",
+   "sha1": "c6c134d8ee3e"
+  },
+  {
+   "span_id": "s0033",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in parallel for all input and output positions.",
+   "sha1": "a4dc280a5adf"
+  },
+  {
+   "span_id": "s0034",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet.",
+   "sha1": "fede837169e5"
+  },
+  {
+   "span_id": "s0036",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "In the Transformer this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2.",
+   "sha1": "be3deec74a1e"
+  },
+  {
+   "span_id": "s0037",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence.",
+   "sha1": "a3f8171fe7cf"
+  },
+  {
+   "span_id": "s0048",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "Encoder: The encoder is composed of a stack of N = 6 identical layers.",
+   "sha1": "64aa9205775a"
+  },
+  {
+   "span_id": "s0050",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network.",
+   "sha1": "85a2caa5635f"
+  },
+  {
+   "span_id": "s0051",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1].",
+   "sha1": "b6323af67d2c"
+  },
+  {
+   "span_id": "s0052",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "That is, the output of each sub-layer is LayerNorm( x + Sublayer( x )) , where Sublayer( x ) is the function implemented by the sub-layer itself.",
+   "sha1": "97fe5d8a4d87"
+  },
+  {
+   "span_id": "s0053",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension d model = 512 .",
+   "sha1": "fa7f22bfe2ae"
+  },
+  {
+   "span_id": "s0114",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "Similarly to other sequence transduction models, we use learned embeddings to convert the input tokens and output tokens to vectors of dimension d model .",
+   "sha1": "38902f59d3a6"
+  },
+  {
+   "span_id": "s0115",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "We also use the usual learned linear transformation and softmax function to convert the decoder output to predicted next-token probabilities.",
+   "sha1": "d96a0211a0e7"
+  },
+  {
+   "span_id": "s0116",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "In our model, we share the same weight matrix between the two embedding layers and the pre-softmax √ linear transformation, similar to [30].",
+   "sha1": "7e69a0bd846b"
+  },
+  {
+   "span_id": "s0117",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "In the embedding layers, we multiply those weights by d model .",
+   "sha1": "dcb10a9ef8af"
+  },
+  {
+   "span_id": "s0123",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence.",
+   "sha1": "e8e8a254a24d"
+  },
+  {
+   "span_id": "s0124",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "To this end, we add \"positional encodings\" to the input embeddings at the bottoms of the encoder and decoder stacks.",
+   "sha1": "61dc87deef9d"
+  },
+  {
+   "span_id": "s0125",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "The positional encodings have the same dimension d model as the embeddings, so that the two can be summed.",
+   "sha1": "7c3ba88d868b"
+  },
+  {
+   "span_id": "s0127",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "In this work, we use sine and cosine functions of different frequencies:",
+   "sha1": "90794cae41b8"
+  },
+  {
+   "span_id": "s0139",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "In this section we compare various aspects of self-attention layers to the recurrent and convolutional layers commonly used for mapping one variable-length sequence of symbol representations",
+   "sha1": "0620ed9e534d"
+  },
+  {
+   "span_id": "s0141",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "Motivating our use of self-attention we consider three desiderata.",
+   "sha1": "d625ee34d198"
+  },
+  {
+   "span_id": "s0142",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "One is the total computational complexity per layer.",
+   "sha1": "83519e2e7979"
+  },
+  {
+   "span_id": "s0143",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "Another is the amount of computation that can be parallelized, as measured by the minimum number of sequential operations required.",
+   "sha1": "2cc11dcee04f"
+  },
+  {
+   "span_id": "s0144",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "The third is the path length between long-range dependencies in the network.",
+   "sha1": "104154ab5285"
+  },
+  {
+   "span_id": "s0181",
+   "page": 7,
+   "section_id": "sec:19",
+   "quote": "We employ three types of regularization during training:",
+   "sha1": "a44f74d6b6c4"
+  },
+  {
+   "span_id": "s0198",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2 . 0 BLEU, establishing a new state-of-the-art BLEU score of 28 . 4 .",
+   "sha1": "4da34a34a9de"
+  },
+  {
+   "span_id": "s0200",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "Training took 3 . 5 days on 8 P100 GPUs.",
+   "sha1": "9bbba5642061"
+  },
+  {
+   "span_id": "s0202",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41 . 0 , outperforming all of the previously published single models, at less than 1 / 4 the training cost of the previous state-of-the-art model.",
+   "sha1": "bc2fe90ac4c7"
+  },
+  {
+   "span_id": "s0203",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "The Transformer (big) model trained for English-to-French used dropout rate P drop = 0 . 1 , instead of 0 . 3 .",
+   "sha1": "523241f96677"
+  },
+  {
+   "span_id": "s0212",
+   "page": 8,
+   "section_id": "sec:22",
+   "quote": "To evaluate the importance of different components of the Transformer, we varied our base model in different ways, measuring the change in performance on English-to-German translation on the",
+   "sha1": "b938a9cc06b0"
+  },
+  {
+   "span_id": "s0216",
+   "page": 9,
+   "section_id": "sec:22",
+   "quote": "All metrics are on the English-to-German translation development set, newstest2013.",
+   "sha1": "0982a45b4a2f"
+  },
+  {
+   "span_id": "s0217",
+   "page": 9,
+   "section_id": "sec:22",
+   "quote": "Listed perplexities are per-wordpiece, according to our byte-pair encoding, and should not be compared to per-word perplexities.",
+   "sha1": "cddee608162f"
+  },
+  {
+   "span_id": "s0229",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing.",
+   "sha1": "3830d466fe4d"
+  },
+  {
+   "span_id": "s0230",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "This task presents specific challenges: the output is subject to strong structural constraints and is significantly longer than the input.",
+   "sha1": "58335070be2b"
+  },
+  {
+   "span_id": "s0231",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "Furthermore, RNN sequence-to-sequence models have not been able to attain state-of-the-art results in small-data regimes [37].",
+   "sha1": "8285eda55ec8"
+  },
+  {
+   "span_id": "s0232",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "We trained a 4-layer transformer with d model = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences.",
+   "sha1": "5c337ff9e95e"
+  },
+  {
+   "span_id": "s0233",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "We also trained it in a semi-supervised setting, using the larger high-confidence and BerkleyParser corpora from with approximately 17M sentences [37].",
+   "sha1": "b3bb9154d46e"
+  },
+  {
+   "span_id": "s0250",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+   "sha1": "4d9f3065872d"
+  },
+  {
+   "span_id": "s0251",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "For translation tasks, the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers.",
+   "sha1": "0d0890d23942"
+  },
+  {
+   "span_id": "s0252",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "On both WMT 2014 English-to-German and WMT 2014 English-to-French translation tasks, we achieve a new state of the art.",
+   "sha1": "9f5cd34645f8"
+  },
+  {
+   "span_id": "s0253",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "In the former task our best model outperforms even all previously reported ensembles.",
+   "sha1": "d880969eff0c"
+  },
+  {
+   "span_id": "s0254",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "We are excited about the future of attention-based models and plan to apply them to other tasks.",
+   "sha1": "32a678934357"
+  },
+  {
+   "span_id": "s0255",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "We plan to extend the Transformer to problems involving input and output modalities other than text and to investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs such as images, audio and video.",
+   "sha1": "e8478dc5b0a2"
+  }
+ ],
+ "status": "success",
+ "sources": {
+  "pdf": {
+   "path": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\_test\\paper1.pdf",
+   "bytes": 2215244,
+   "pages": 15,
+   "backend": "pypdf",
+   "real_boxes": false
+  },
+  "doc_id": "sha256:bdfaa68d8984f0dc"
+ },
+ "evidence": [
+  {
+   "span_id": "s0005",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder.",
+   "sha1": "c7a5087dec49"
+  },
+  {
+   "span_id": "s0006",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "The best performing models also connect the encoder and decoder through an attention mechanism.",
+   "sha1": "0a3c3bffa088"
+  },
+  {
+   "span_id": "s0007",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
+   "sha1": "2a73d7cee96a"
+  },
+  {
+   "span_id": "s0008",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.",
+   "sha1": "76cba4ea7ece"
+  },
+  {
+   "span_id": "s0009",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU.",
+   "sha1": "fc016eaafac1"
+  },
+  {
+   "span_id": "s0010",
+   "page": 1,
+   "section_id": "sec:02",
+   "quote": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature.",
+   "sha1": "155562c2bb2b"
+  },
+  {
+   "span_id": "s0024",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "Recurrent models typically factor computation along the symbol positions of the input and output sequences.",
+   "sha1": "0a6c4325d29c"
+  },
+  {
+   "span_id": "s0025",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "Aligning the positions to steps in computation time, they generate a sequence of hidden states h t , as a function of the previous hidden state h t − 1 and the input for position t .",
+   "sha1": "2ecdc0f704fc"
+  },
+  {
+   "span_id": "s0026",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples.",
+   "sha1": "08fff003d674"
+  },
+  {
+   "span_id": "s0027",
+   "page": 2,
+   "section_id": "sec:03",
+   "quote": "Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter.",
+   "sha1": "c6c134d8ee3e"
+  },
+  {
+   "span_id": "s0033",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in parallel for all input and output positions.",
+   "sha1": "a4dc280a5adf"
+  },
+  {
+   "span_id": "s0034",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet.",
+   "sha1": "fede837169e5"
+  },
+  {
+   "span_id": "s0036",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "In the Transformer this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2.",
+   "sha1": "be3deec74a1e"
+  },
+  {
+   "span_id": "s0037",
+   "page": 2,
+   "section_id": "sec:04",
+   "quote": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence.",
+   "sha1": "a3f8171fe7cf"
+  },
+  {
+   "span_id": "s0048",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "Encoder: The encoder is composed of a stack of N = 6 identical layers.",
+   "sha1": "64aa9205775a"
+  },
+  {
+   "span_id": "s0050",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network.",
+   "sha1": "85a2caa5635f"
+  },
+  {
+   "span_id": "s0051",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1].",
+   "sha1": "b6323af67d2c"
+  },
+  {
+   "span_id": "s0052",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "That is, the output of each sub-layer is LayerNorm( x + Sublayer( x )) , where Sublayer( x ) is the function implemented by the sub-layer itself.",
+   "sha1": "97fe5d8a4d87"
+  },
+  {
+   "span_id": "s0053",
+   "page": 3,
+   "section_id": "sec:06",
+   "quote": "To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension d model = 512 .",
+   "sha1": "fa7f22bfe2ae"
+  },
+  {
+   "span_id": "s0114",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "Similarly to other sequence transduction models, we use learned embeddings to convert the input tokens and output tokens to vectors of dimension d model .",
+   "sha1": "38902f59d3a6"
+  },
+  {
+   "span_id": "s0115",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "We also use the usual learned linear transformation and softmax function to convert the decoder output to predicted next-token probabilities.",
+   "sha1": "d96a0211a0e7"
+  },
+  {
+   "span_id": "s0116",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "In our model, we share the same weight matrix between the two embedding layers and the pre-softmax √ linear transformation, similar to [30].",
+   "sha1": "7e69a0bd846b"
+  },
+  {
+   "span_id": "s0117",
+   "page": 5,
+   "section_id": "sec:12",
+   "quote": "In the embedding layers, we multiply those weights by d model .",
+   "sha1": "dcb10a9ef8af"
+  },
+  {
+   "span_id": "s0123",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence.",
+   "sha1": "e8e8a254a24d"
+  },
+  {
+   "span_id": "s0124",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "To this end, we add \"positional encodings\" to the input embeddings at the bottoms of the encoder and decoder stacks.",
+   "sha1": "61dc87deef9d"
+  },
+  {
+   "span_id": "s0125",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "The positional encodings have the same dimension d model as the embeddings, so that the two can be summed.",
+   "sha1": "7c3ba88d868b"
+  },
+  {
+   "span_id": "s0127",
+   "page": 6,
+   "section_id": "sec:13",
+   "quote": "In this work, we use sine and cosine functions of different frequencies:",
+   "sha1": "90794cae41b8"
+  },
+  {
+   "span_id": "s0139",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "In this section we compare various aspects of self-attention layers to the recurrent and convolutional layers commonly used for mapping one variable-length sequence of symbol representations",
+   "sha1": "0620ed9e534d"
+  },
+  {
+   "span_id": "s0141",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "Motivating our use of self-attention we consider three desiderata.",
+   "sha1": "d625ee34d198"
+  },
+  {
+   "span_id": "s0142",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "One is the total computational complexity per layer.",
+   "sha1": "83519e2e7979"
+  },
+  {
+   "span_id": "s0143",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "Another is the amount of computation that can be parallelized, as measured by the minimum number of sequential operations required.",
+   "sha1": "2cc11dcee04f"
+  },
+  {
+   "span_id": "s0144",
+   "page": 6,
+   "section_id": "sec:14",
+   "quote": "The third is the path length between long-range dependencies in the network.",
+   "sha1": "104154ab5285"
+  },
+  {
+   "span_id": "s0181",
+   "page": 7,
+   "section_id": "sec:19",
+   "quote": "We employ three types of regularization during training:",
+   "sha1": "a44f74d6b6c4"
+  },
+  {
+   "span_id": "s0198",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2 . 0 BLEU, establishing a new state-of-the-art BLEU score of 28 . 4 .",
+   "sha1": "4da34a34a9de"
+  },
+  {
+   "span_id": "s0200",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "Training took 3 . 5 days on 8 P100 GPUs.",
+   "sha1": "9bbba5642061"
+  },
+  {
+   "span_id": "s0202",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41 . 0 , outperforming all of the previously published single models, at less than 1 / 4 the training cost of the previous state-of-the-art model.",
+   "sha1": "bc2fe90ac4c7"
+  },
+  {
+   "span_id": "s0203",
+   "page": 8,
+   "section_id": "sec:21",
+   "quote": "The Transformer (big) model trained for English-to-French used dropout rate P drop = 0 . 1 , instead of 0 . 3 .",
+   "sha1": "523241f96677"
+  },
+  {
+   "span_id": "s0212",
+   "page": 8,
+   "section_id": "sec:22",
+   "quote": "To evaluate the importance of different components of the Transformer, we varied our base model in different ways, measuring the change in performance on English-to-German translation on the",
+   "sha1": "b938a9cc06b0"
+  },
+  {
+   "span_id": "s0216",
+   "page": 9,
+   "section_id": "sec:22",
+   "quote": "All metrics are on the English-to-German translation development set, newstest2013.",
+   "sha1": "0982a45b4a2f"
+  },
+  {
+   "span_id": "s0217",
+   "page": 9,
+   "section_id": "sec:22",
+   "quote": "Listed perplexities are per-wordpiece, according to our byte-pair encoding, and should not be compared to per-word perplexities.",
+   "sha1": "cddee608162f"
+  },
+  {
+   "span_id": "s0229",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing.",
+   "sha1": "3830d466fe4d"
+  },
+  {
+   "span_id": "s0230",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "This task presents specific challenges: the output is subject to strong structural constraints and is significantly longer than the input.",
+   "sha1": "58335070be2b"
+  },
+  {
+   "span_id": "s0231",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "Furthermore, RNN sequence-to-sequence models have not been able to attain state-of-the-art results in small-data regimes [37].",
+   "sha1": "8285eda55ec8"
+  },
+  {
+   "span_id": "s0232",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "We trained a 4-layer transformer with d model = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences.",
+   "sha1": "5c337ff9e95e"
+  },
+  {
+   "span_id": "s0233",
+   "page": 9,
+   "section_id": "sec:23",
+   "quote": "We also trained it in a semi-supervised setting, using the larger high-confidence and BerkleyParser corpora from with approximately 17M sentences [37].",
+   "sha1": "b3bb9154d46e"
+  },
+  {
+   "span_id": "s0250",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+   "sha1": "4d9f3065872d"
+  },
+  {
+   "span_id": "s0251",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "For translation tasks, the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers.",
+   "sha1": "0d0890d23942"
+  },
+  {
+   "span_id": "s0252",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "On both WMT 2014 English-to-German and WMT 2014 English-to-French translation tasks, we achieve a new state of the art.",
+   "sha1": "9f5cd34645f8"
+  },
+  {
+   "span_id": "s0253",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "In the former task our best model outperforms even all previously reported ensembles.",
+   "sha1": "d880969eff0c"
+  },
+  {
+   "span_id": "s0254",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "We are excited about the future of attention-based models and plan to apply them to other tasks.",
+   "sha1": "32a678934357"
+  },
+  {
+   "span_id": "s0255",
+   "page": 10,
+   "section_id": "sec:24",
+   "quote": "We plan to extend the Transformer to problems involving input and output modalities other than text and to investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs such as images, audio and video.",
+   "sha1": "e8478dc5b0a2"
+  }
+ ],
+ "uncertainty": {
+  "not_reported": [
+   "limitations（无独立章节，仅 §7 未来工作）",
+   "5.4 三类正则化的逐项取值"
+  ],
+  "ambiguous": [],
+  "conflicts": [
+   {
+    "field": "main_findings.EN-FR BLEU",
+    "detail": "摘要报告单模型 41.8 BLEU，§6.1 报告 big 模型 41.0；两者可能对应不同配置，原文未在同一处对齐说明。",
+    "span_ids": [
+     "s0010",
+     "s0202"
+    ],
+    "resolution": "未解决：保留两处原文，引用时按章节标注，不合并为单一数字。"
+   }
+  ],
+  "anchors_on_uncertain_pages": []
+ },
+ "verification": {
+  "status": "pass",
+  "claims": 45,
+  "anchored": 45,
+  "quotes_ok": 7,
+  "quote_checked": 7,
+  "numbers": 17,
+  "numbers_supported": 17,
+  "sections_expected": 12,
+  "sections_noted": 12,
+  "anchor_rate": 1.0,
+  "quote_exact_rate": 1.0,
+  "number_support_rate": 1.0,
+  "section_coverage": 1.0,
+  "hard": [],
+  "soft": []
+ },
+ "notes_md": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\submission\\execution\\results\\notes.md",
+ "unmapped_contract_fields": []
+}

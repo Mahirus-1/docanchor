@@ -1,0 +1,12 @@
+{
+ "status": "ok",
+ "mode": "offline_fixture",
+ "verify": "pass",
+ "unmapped": [],
+ "contract_fields": [
+  "章节摘要",
+  "论文卡片",
+  "知识点清单",
+  "证据定位"
+ ]
+}
