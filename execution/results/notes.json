@@ -589,7 +589,7 @@
   "notes": [
    "示例由同一套脚本在 15 页论文上运行产出；表格单元格未逐格锚定，故 5.4 标为 partial。"
   ],
-  "finished_at": "2026-11-29T13:13:30Z",
+  "finished_at": "2026-11-29T14:16:03Z",
   "verification": {
    "status": "pass",
    "claims": 45,

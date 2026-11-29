@@ -1,9 +1,8 @@
 docanchor reproduce | python 3.13.14 | offline self-test
 offline self-test: using execution/fixtures/docmodel.json (frozen anchors from the recorded extraction); no PDF needed
-seeded notes.json from execution/fixtures/notes.json (demo notes)
 $ python scripts\run_case.py finalize --case execution\work\case_run.json --work execution\work --out-dir execution\results
 {"status": "success", "case_id": "demo-001", "contract_fields": ["章节摘要", "论文卡片", "知识点清单", "证据定位"], "unmapped": [], "verify": "pass", "out": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\submission\\execution\\results\\result.json"}
-(exit 0, 0.6s)
+(exit 0, 0.7s)
 wrote results/result.json
 wrote results/notes.md
 verify=pass unmapped=[]
