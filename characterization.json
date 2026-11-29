@@ -1,95 +1,123 @@
 {
  "deviations_from_paper": [
   {
-   "target": "section_coverage",
+   "target": "structured_notes",
    "metric": "custom",
    "actual_value": 1.0,
    "reference_value": 0.25,
    "score": 1.0,
    "tolerance": 0.0,
+   "verifier_script": "scripts/verify_notes.py",
    "evidence_artifact": "result_json",
-   "explanation": "基线（同 docmodel、同任务）只覆盖 3/12 个应写章节；本 Skill 12/12。指标由 scripts/verify_notes.py 计算。"
+   "explanation": "章节覆盖率 section_coverage：应写章节 12 个（abstract，或 level<=2 且正文占比>=3%），本 Skill 覆盖 12 个；同 PDF、同 docmodel、同校验器下基线笔记覆盖 3 个。本挑战没有论文报告的可复现标量，因此 reference_value 取同条件基线的数值，不是论文数值。复算：python scripts/verify_notes.py --doc execution/work/docmodel.json --notes execution/results/notes.json（本次运行 stats.sections_noted=12 / sections_expected=12）。"
   },
   {
-   "target": "anchor_rate",
+   "target": "structured_notes",
    "metric": "custom",
    "actual_value": 1.0,
    "reference_value": 0.0,
    "score": 1.0,
    "tolerance": 0.0,
+   "verifier_script": "scripts/verify_notes.py",
    "evidence_artifact": "result_json",
-   "explanation": "基线的 7 条论断均无句子级锚点（0.00）；本 Skill 45/45 可解析，且 quote 逐字命中 3/3。"
+   "explanation": "锚点可解析率 anchor_rate：45 条论断全部挂到句子级 span_id 且 id 存在于 docmodel（45/45）；基线 0/7 带锚点。锚点由脚本解析回页码与字符区间，所以引文与页码不是模型写出来的。"
   },
   {
-   "target": "number_support_rate",
+   "target": "structured_notes",
+   "metric": "exact_match",
+   "actual_value": 1.0,
+   "reference_value": 0.0,
+   "score": 1.0,
+   "tolerance": 0.0,
+   "verifier_script": "scripts/verify_notes.py",
+   "evidence_artifact": "result_json",
+   "explanation": "引文逐字命中率 quote_exact_rate：7 条带 quote 的论断全部与锚点 span 原文逐字一致（7/7），故为 1.0；基线没有可校验的引文。该项是 0/1 型判定。"
+  },
+  {
+   "target": "structured_notes",
    "metric": "custom",
    "actual_value": 1.0,
    "reference_value": 0.0,
    "score": 1.0,
    "tolerance": 0.0,
+   "verifier_script": "scripts/verify_notes.py",
    "evidence_artifact": "result_json",
-   "explanation": "17 个数据数字全部可在被引 span 或其章节中找到；基线 0/2。"
+   "explanation": "数字可追溯率 number_support_rate：17 个数据数字全部能在被引 span 或其所属章节找到（17/17）；基线 0/2。交叉引用（Section 3.1 / Table 2 / §7）先从数字池剔除，避免把章节号当数据。"
+  },
+  {
+   "target": "human_readable_notes",
+   "metric": "custom",
+   "actual_value": 1.0,
+   "reference_value": 0.25,
+   "score": 1.0,
+   "tolerance": 0.0,
+   "verifier_script": "scripts/run_case.py",
+   "evidence_artifact": "notes_md",
+   "explanation": "人读版覆盖同一组 12 个章节，每条论断带 (p.N) 与引文；基线人读版是通用模板，无页码无引文，并把“未来工作”当成局限性。"
+  },
+  {
+   "target": "human_readable_notes",
+   "metric": "exact_match",
+   "actual_value": 1.0,
+   "reference_value": 0.0,
+   "score": 1.0,
+   "tolerance": 0.0,
+   "verifier_script": "scripts/run_case.py",
+   "evidence_artifact": "result_json",
+   "explanation": "契约绑定是否完整：output_contract 的 4 个中文字段（章节摘要/论文卡片/知识点清单/证据定位）全部命中，unmapped_contract_fields 为空，故为 1.0。"
   }
  ],
  "envelope": [
-  {
-   "param": "pages",
-   "min": 1,
-   "max": 15,
-   "tested": 15,
-   "unit": "page"
-  },
-  {
-   "param": "sections",
-   "min": 5,
-   "max": 26,
-   "tested": 26,
-   "unit": "section"
-  },
-  {
-   "param": "spans",
-   "min": 0,
-   "max": 378,
-   "tested": 378,
-   "unit": "span"
-  }
+  {"param": "pages", "min": 1, "max": 15, "tested": 15, "unit": "page"},
+  {"param": "sections", "min": 5, "max": 26, "tested": 26, "unit": "section"},
+  {"param": "spans", "min": 0, "max": 378, "tested": 378, "unit": "span"},
+  {"param": "body_chars", "min": 3000, "max": 34000, "tested": 34000, "unit": "char"}
  ],
  "failure_modes": [
   {
-   "condition": "scanned PDF without text layer",
-   "symptom": "sparse_text_layer; pages_without_text; status=partial and page list reported",
+   "condition": "scanned PDF without a text layer",
+   "symptom": "extract reports sparse_text_layer and pages_without_text, returns status=partial with the page list; no note is written for text that was never read",
    "evidence_artifact": "run_log"
   },
   {
    "condition": "encrypted PDF",
-   "symptom": "extract exits 2 with status=unreadable code=encrypted; no content invented",
+   "symptom": "extract exits 2 with status=unreadable code=encrypted; no content is invented to fill the gap",
    "evidence_artifact": "run_log"
   },
   {
-   "condition": "two-column layout on pypdf backend",
-   "symptom": "reading_order_uncertain pages; spans flagged order_uncertain; verify warns anchor_on_uncertain",
+   "condition": "two-column page read through the pypdf fallback",
+   "symptom": "reading_order_uncertain lists the pages, those spans carry order_uncertain=true, and verify downgrades a claim anchored only on such a page to a warning",
    "evidence_artifact": "result_json"
   },
   {
    "condition": "figures present but only captions extractable",
-   "symptom": "captions_without_figure_objects; figure values marked ambiguous instead of described",
+   "symptom": "captions_without_figure_objects is reported and figure-derived values are marked ambiguous instead of described from the caption",
    "evidence_artifact": "result_json"
+  },
+  {
+   "condition": "output_contract uses field names outside the synonym table",
+   "symptom": "the field is listed in unmapped_contract_fields rather than silently dropped or filled with a guess",
+   "evidence_artifact": "result_json"
+  },
+  {
+   "condition": "paper reports two different values for the same quantity",
+   "symptom": "both are recorded under uncertainty.conflicts with their span ids; the note does not silently pick one",
+   "evidence_artifact": "notes_json"
   }
  ],
  "sensitivity": [
   {
    "param": "extraction_backend",
-   "range": [
-    "pypdf",
-    "pdftotext",
-    "pdfplumber",
-    "PyMuPDF"
-   ],
-   "outcome_metric": "reading_order_uncertain page count",
-   "outcome_range": [
-    6,
-    0
-   ],
+   "range": ["pypdf", "pdftotext", "pdfplumber", "PyMuPDF"],
+   "outcome_metric": "pages flagged reading_order_uncertain on a 15-page paper",
+   "outcome_range": [6, 0],
+   "evidence_trace": "trace/trace.jsonl"
+  },
+  {
+   "param": "min_chars_for_required_section",
+   "range": [400, 1000],
+   "outcome_metric": "sections that must be noted",
+   "outcome_range": [10, 14],
    "evidence_trace": "trace/trace.jsonl"
   }
  ]

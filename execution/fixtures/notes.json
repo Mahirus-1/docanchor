@@ -1,0 +1,593 @@
+{
+ "schema": "docnote/1.0",
+ "example": true,
+ "disclaimer": "示例输出：在公开论文 arXiv:1706.03762 上演示字段与锚点格式，用于说明接口；不是任何正式案例的答案，也不是提交材料的一部分。",
+ "case_id": "EXAMPLE-attention-1706.03762",
+ "source": {
+  "path": "paper1.pdf",
+  "doc_id": "sha256:bdfaa68d8984f0dc",
+  "pages": 15,
+  "language": "en",
+  "title": "Attention Is All You Need"
+ },
+ "paper_card": {
+  "title": {
+   "value": "Attention Is All You Need",
+   "status": "reported",
+   "span_ids": []
+  },
+  "research_question": {
+   "value": "能否完全去掉循环与卷积、仅用注意力机制完成序列转换，并在质量与并行度上同时优于循环模型？",
+   "status": "reported",
+   "span_ids": [
+    "s0007",
+    "s0026"
+   ]
+  },
+  "data": {
+   "value": "WMT 2014 英德与英法机器翻译任务（作为主张成立的主要实证场景）。",
+   "status": "reported",
+   "span_ids": [
+    "s0008"
+   ]
+  },
+  "method": {
+   "value": "提出 Transformer：编码器/解码器各由 N=6 个相同层堆叠，每层含多头自注意力与前馈子层，子层外接残差连接与层归一化。",
+   "status": "reported",
+   "span_ids": [
+    "s0048",
+    "s0050",
+    "s0051"
+   ]
+  },
+  "main_findings": [
+   {
+    "text": "在 WMT 2014 英德任务上达到 28.4 BLEU，超过此前最佳结果（含集成模型）。",
+    "status": "reported",
+    "span_ids": [
+     "s0009"
+    ],
+    "quote": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU."
+   },
+   {
+    "text": "模型更易并行、训练所需时间显著更少。",
+    "status": "reported",
+    "span_ids": [
+     "s0008",
+     "s0251"
+    ],
+    "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."
+   }
+  ],
+  "limitations": {
+   "value": "论文没有独立的局限性章节；§7 以未来工作表述边界（尚未验证文本以外的输入输出模态）。",
+   "status": "not_reported",
+   "span_ids": []
+  }
+ },
+ "section_notes": [
+  {
+   "section_id": "sec:02",
+   "title": "Abstract",
+   "level": 1,
+   "page_range": [
+    1,
+    1
+   ],
+   "purpose": {
+    "text": "用一段话交代问题、方法与两个翻译任务上的量化结果。",
+    "span_ids": [
+     "s0005",
+     "s0007"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "主流序列转换模型依赖复杂的循环或卷积网络，并以注意力连接编码器与解码器。",
+     "span_ids": [
+      "s0005",
+      "s0006"
+     ],
+     "quote": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder."
+    },
+    {
+     "text": "Transformer 仅基于注意力，不用循环与卷积。",
+     "span_ids": [
+      "s0007"
+     ]
+    },
+    {
+     "text": "英德 28.4 BLEU；英法单模型 41.8 BLEU。",
+     "span_ids": [
+      "s0009",
+      "s0010"
+     ]
+    }
+   ],
+   "carries": "摘要给出的两个数字在 §6.1 被重新报告，阅读时需对照（见 conflicts）。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:03",
+   "title": "1 Introduction",
+   "level": 1,
+   "page_range": [
+    2,
+    2
+   ],
+   "purpose": {
+    "text": "把循环模型的顺序计算设定为瓶颈，由此导出对并行化的需求。",
+    "span_ids": [
+     "s0026"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "循环模型沿符号位置分解计算，隐藏状态递推导致样本内无法并行。",
+     "span_ids": [
+      "s0024",
+      "s0025",
+      "s0026"
+     ],
+     "quote": "Recurrent models typically factor computation along the symbol positions of the input and output sequences."
+    },
+    {
+     "text": "已有工作通过因子分解与条件计算提升效率，但顺序计算的约束仍在。",
+     "span_ids": [
+      "s0027"
+     ]
+    }
+   ],
+   "carries": "把“顺序计算”确立为问题后，§2 转向已有并行化尝试及其代价。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:04",
+   "title": "2 Background",
+   "level": 1,
+   "page_range": [
+    2,
+    2
+   ],
+   "purpose": {
+    "text": "综述以卷积减少顺序计算的相关工作，并指出其路径长度代价。",
+    "span_ids": [
+     "s0033"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "ConvS2S/ByteNet 等以卷积并行计算隐表示，但关联两个位置的算子数随距离线性或对数增长。",
+     "span_ids": [
+      "s0033",
+      "s0034"
+     ],
+     "quote": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks "
+    },
+    {
+     "text": "Transformer 将这一算子数降为常数，代价是有效分辨率下降，需多头注意力补偿。",
+     "span_ids": [
+      "s0036"
+     ]
+    }
+   ],
+   "carries": "为 §3 的多头注意力设计提供动机：常数路径长度需要多子空间来补偿分辨率。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:06",
+   "title": "3.1 Encoder and Decoder Stacks",
+   "level": 2,
+   "page_range": [
+    3,
+    3
+   ],
+   "purpose": {
+    "text": "定义编码器与解码器的层数与子层结构。",
+    "span_ids": [
+     "s0048"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "编码器由 N=6 个相同层堆叠，每层含多头自注意力与位置式前馈两个子层。",
+     "span_ids": [
+      "s0048",
+      "s0050"
+     ],
+     "quote": "Encoder: The encoder is composed of a stack of N = 6 identical layers."
+    },
+    {
+     "text": "每个子层外接残差连接与层归一化，输出为 LayerNorm(x + Sublayer(x))；为便于残差，所有子层与嵌入层输出维度一致。",
+     "span_ids": [
+      "s0051",
+      "s0052",
+      "s0053"
+     ]
+    }
+   ],
+   "carries": "给出骨架后，§3.2 展开其中的注意力子层。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:12",
+   "title": "3.4 Embeddings and Softmax",
+   "level": 2,
+   "page_range": [
+    5,
+    5
+   ],
+   "purpose": {
+    "text": "说明词嵌入、输出层与权重共享。",
+    "span_ids": [
+     "s0114"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "输入/输出 token 使用学习到的嵌入，解码输出经线性变换与 softmax 得到下一 token 概率。",
+     "span_ids": [
+      "s0114",
+      "s0115"
+     ]
+    },
+    {
+     "text": "两个嵌入层与 pre-softmax 线性变换共享同一权重矩阵；嵌入层权重乘以 sqrt(d_model)。",
+     "span_ids": [
+      "s0116",
+      "s0117"
+     ]
+    }
+   ],
+   "carries": "权重共享与缩放是复现时的必设项，直接决定与 §6 数字的可比性。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:13",
+   "title": "3.5 Positional Encoding",
+   "level": 2,
+   "page_range": [
+    6,
+    6
+   ],
+   "purpose": {
+    "text": "在无循环无卷积的结构中注入序列顺序信息。",
+    "span_ids": [
+     "s0123"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "把位置编码加到编码器与解码器底部的输入嵌入上，维度与 d_model 相同以便相加。",
+     "span_ids": [
+      "s0124",
+      "s0125"
+     ]
+    },
+    {
+     "text": "本文采用不同频率的正弦与余弦函数作为固定位置编码。",
+     "span_ids": [
+      "s0127"
+     ]
+    }
+   ],
+   "carries": "补齐顺序信息后，§4 转向与循环/卷积结构的定量比较。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:14",
+   "title": "4 Why Self-Attention",
+   "level": 1,
+   "page_range": [
+    6,
+    6
+   ],
+   "purpose": {
+    "text": "以三个指标比较自注意力层与循环层、卷积层。",
+    "span_ids": [
+     "s0139",
+     "s0141"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "比较维度为：每层计算复杂度、可并行程度（最少顺序操作数）、长程依赖的路径长度。",
+     "span_ids": [
+      "s0142",
+      "s0143",
+      "s0144"
+     ]
+    }
+   ],
+   "carries": "该比较给出选择自注意力的理由，其代价（序列长度的二次复杂度）在超长序列场景需另行处理。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:19",
+   "title": "5.4 Regularization",
+   "level": 2,
+   "page_range": [
+    7,
+    8
+   ],
+   "purpose": {
+    "text": "列出训练期使用的三种正则化手段。",
+    "span_ids": [
+     "s0181"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "训练中使用三类正则化（原文以列表展开，本笔记未逐项锚定）。",
+     "span_ids": [
+      "s0181"
+     ]
+    }
+   ],
+   "carries": "正则化设置属于复现前提：换掉 dropout 或标签平滑会改变 §6 的可比性。",
+   "status": "partial"
+  },
+  {
+   "section_id": "sec:21",
+   "title": "6.1 Machine Translation",
+   "level": 2,
+   "page_range": [
+    8,
+    8
+   ],
+   "purpose": {
+    "text": "在两个 WMT 2014 任务上报告与先前最佳模型的比较。",
+    "span_ids": [
+     "s0198"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "英德任务上 big 模型优于此前最佳模型（含集成）。",
+     "span_ids": [
+      "s0198"
+     ]
+    },
+    {
+     "text": "英法任务上 big 模型 BLEU 为 41.0；其 dropout 取 0.1 而非 0.3。",
+     "span_ids": [
+      "s0202",
+      "s0203"
+     ]
+    },
+    {
+     "text": "训练在 8 块 P100 上耗时 3.5 天。",
+     "span_ids": [
+      "s0200"
+     ]
+    }
+   ],
+   "carries": "与摘要的 41.8 不一致，见 conflicts；引用数字时应按章节注明出处。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:22",
+   "title": "6.2 Model Variations",
+   "level": 2,
+   "page_range": [
+    8,
+    9
+   ],
+   "purpose": {
+    "text": "以消融方式衡量各组件对性能的贡献。",
+    "span_ids": [
+     "s0212"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "通过改变基础模型的若干设定并在 newstest2013 上测 BLEU 来做消融。",
+     "span_ids": [
+      "s0212",
+      "s0216"
+     ]
+    },
+    {
+     "text": "表中困惑度按 wordpiece 计，不能与按词计的困惑度直接比较。",
+     "span_ids": [
+      "s0217"
+     ]
+    }
+   ],
+   "carries": "消融表是判断“哪个组件真正起作用”的唯一依据，引用时须连同度量口径一起引。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:23",
+   "title": "6.3 English Constituency Parsing",
+   "level": 2,
+   "page_range": [
+    9,
+    9
+   ],
+   "purpose": {
+    "text": "检验模型能否迁移到翻译以外的结构化任务。",
+    "span_ids": [
+     "s0229"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "该任务输出受强结构约束且显著长于输入，小数据条件下 RNN 序列到序列模型难以达到 SOTA。",
+     "span_ids": [
+      "s0230",
+      "s0231"
+     ]
+    },
+    {
+     "text": "在 PTB 的 WSJ 部分（约 40K 句）训练 4 层、d_model=1024 的模型，并另做半监督设置。",
+     "span_ids": [
+      "s0232",
+      "s0233"
+     ]
+    }
+   ],
+   "carries": "把结论从翻译扩展到解析任务，是“仅注意力可通用”这一主张的旁证。",
+   "status": "reported"
+  },
+  {
+   "section_id": "sec:24",
+   "title": "7 Conclusion",
+   "level": 1,
+   "page_range": [
+    10,
+    10
+   ],
+   "purpose": {
+    "text": "收束主张：首个完全基于注意力的序列转换模型，并提出后续方向。",
+    "span_ids": [
+     "s0250"
+    ]
+   },
+   "key_points": [
+    {
+     "text": "Transformer 是首个完全基于注意力、去掉循环的序列转换模型，训练显著更快。",
+     "span_ids": [
+      "s0250",
+      "s0251"
+     ]
+    },
+    {
+     "text": "两个 WMT 2014 任务均取得新的 state of the art；英德任务上超过此前所有集成模型。",
+     "span_ids": [
+      "s0252",
+      "s0253"
+     ]
+    }
+   ],
+   "carries": "结论只覆盖文本模态的翻译与解析；跨模态仍是计划而非结果。",
+   "status": "reported"
+  }
+ ],
+ "knowledge_points": [
+  {
+   "id": "kp01",
+   "term": "Transformer",
+   "aliases": [
+    "Transformer model",
+    "the Transformer"
+   ],
+   "type": "method",
+   "definition": "仅由注意力机制构成的序列转换架构，不含循环与卷积。",
+   "section_id": "sec:02",
+   "span_ids": [
+    "s0007"
+   ]
+  },
+  {
+   "id": "kp02",
+   "term": "self-attention",
+   "aliases": [
+    "intra-attention",
+    "自注意力"
+   ],
+   "type": "concept",
+   "definition": "把同一序列内不同位置相互关联、以计算该序列表示的注意力机制。",
+   "section_id": "sec:04",
+   "span_ids": [
+    "s0037"
+   ]
+  },
+  {
+   "id": "kp03",
+   "term": "multi-head attention",
+   "aliases": [
+    "多头注意力"
+   ],
+   "type": "method",
+   "definition": "并行多组注意力以补偿加权平均造成的有效分辨率下降（§3.2 展开）。",
+   "section_id": "sec:04",
+   "span_ids": [
+    "s0036"
+   ]
+  },
+  {
+   "id": "kp04",
+   "term": "positional encoding",
+   "aliases": [
+    "位置编码"
+   ],
+   "type": "concept",
+   "definition": "加到输入嵌入上的位置信号，维度与 d_model 相同，使无循环结构能利用顺序。",
+   "section_id": "sec:13",
+   "span_ids": [
+    "s0124",
+    "s0125"
+   ]
+  },
+  {
+   "id": "kp05",
+   "term": "BLEU",
+   "aliases": [
+    "BLEU score"
+   ],
+   "type": "metric",
+   "definition": "机器翻译质量指标；本文在 WMT 2014 英德/英法上报告其值。",
+   "section_id": "sec:02",
+   "span_ids": [
+    "s0009"
+   ]
+  }
+ ],
+ "answers": [
+  {
+   "question_id": "q1",
+   "question": "该模型在英德翻译任务上报告的主结果是多少，与先前最佳相比如何？",
+   "answer": "28.4 BLEU，优于此前最佳结果（包括集成模型）。",
+   "span_ids": [
+    "s0009"
+   ],
+   "confidence": "high",
+   "status": "answered",
+   "quote": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU."
+  },
+  {
+   "question_id": "q2",
+   "question": "模型是否报告了明确的局限性？",
+   "answer": "没有独立的局限性章节；§7 以未来工作表述边界，因此“局限”一项按 not_reported 处理，而不是替作者补写。",
+   "span_ids": [
+    "s0254",
+    "s0255"
+   ],
+   "confidence": "medium",
+   "status": "not_reported"
+  }
+ ],
+ "uncertainty": {
+  "not_reported": [
+   "limitations（无独立章节，仅 §7 未来工作）",
+   "5.4 三类正则化的逐项取值"
+  ],
+  "ambiguous": [],
+  "conflicts": [
+   {
+    "field": "main_findings.EN-FR BLEU",
+    "detail": "摘要报告单模型 41.8 BLEU，§6.1 报告 big 模型 41.0；两者可能对应不同配置，原文未在同一处对齐说明。",
+    "span_ids": [
+     "s0010",
+     "s0202"
+    ],
+    "resolution": "未解决：保留两处原文，引用时按章节标注，不合并为单一数字。"
+   }
+  ],
+  "anchors_on_uncertain_pages": []
+ },
+ "run": {
+  "status": "success",
+  "tool": "docanchor/1.0",
+  "steps": [
+   "pdf_extract",
+   "build_evidence",
+   "write_notes",
+   "verify_notes"
+  ],
+  "notes": [
+   "示例由同一套脚本在 15 页论文上运行产出；表格单元格未逐格锚定，故 5.4 标为 partial。"
+  ]
+ }
+}

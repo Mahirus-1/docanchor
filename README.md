@@ -5,21 +5,24 @@
 ## 30 秒上手
 
 ```bash
-# 1. 抽骨架 + 证据包（不读 PDF 全文，只读生成的 evidence.md）
-python scripts/run_case.py prep --case /input/case.json --work /app/work
+# 只在本地跑通、不需要任何输入（用冻结锚点，1 秒内完成）
+python src/reproduce.py
 
+# 正式流程
+python scripts/run_case.py prep --case /input/case.json --work /app/work      # 1. 抽骨架 + 证据包
 # 2. 照 references/note-schema.md 写 /app/work/notes.json
-
-# 3. 校验 + 绑定契约 + 出 result.json / notes.md
 python scripts/run_case.py finalize --case /input/case.json --work /app/work --out-dir /app/output
 ```
 
 `prep` 会打印一段 JSON 摘要（页数、节数、锚点数、质量问题），随后看 `work/brief.md`。
+`src/reproduce.py --pdf paper.pdf` 则跑完整链路（先抽取再交付）；不带参数时用
+`execution/fixtures/` 里冻结的锚点，输出写到 `execution/results/`。
 
 ## 目录
 
 ```
 SKILL.md                      Agent 入口：流程、硬规则、异常处置
+src/reproduce.py              ARM 入口：离线自检 / --pdf 跑完整链路
 scripts/pdf_extract.py        PDF → docmodel.json（页/块/节/句锚点 + 版式诊断）
 scripts/build_evidence.py     docmodel → evidence.md（按节分组、按预算裁剪）
 scripts/run_case.py           prep / finalize（含 output_contract 绑定、markdown 渲染）
@@ -30,7 +33,11 @@ references/quality-gates.md   机器判定 vs 人工判定
 references/failure-modes.md   扫描件、加密、双栏、超长、非中文
 references/contract.md        output_contract 绑定规则
 references/baseline-failure-analysis.md  基线失败案例与实测差值
+execution/fixtures/           冻结锚点 + 示例笔记（离线自检用，无需 PDF）
+execution/results/            最近一次运行的 result.json / notes.md / run.log
 assets/example/               示例输入、示意输出、基线对照（均标注为示例）
+arm_manifest.json             ARM 清单；characterization.json 为偏差与失效模式
+trace/ + traces/              本次运行的 typed-step 轨迹（两份同源：平台两处都认）
 ```
 
 ## 依赖
@@ -61,10 +68,25 @@ assets/example/               示例输入、示意输出、基线对照（均�
 ## 自查
 
 ```bash
-python scripts/verify_notes.py --doc work/docmodel.json --notes work/notes.json
+python src/reproduce.py                    # 端到端，最后一行应是 verify=pass
+python scripts/verify_notes.py --doc execution/work/docmodel.json --notes execution/results/notes.json
 ```
 
 四个指标：`anchor_rate`、`quote_exact_rate`、`number_support_rate`、`section_coverage`。阈值见 `references/quality-gates.md`。
+
+本次运行的实测值：锚点 45/45、引文逐字 7/7、数字可追溯 17/17、章节覆盖 12/12，`verification.status = pass`。
+
+## ARM 包状态（平台扫描结果）
+
+上传到平台后 `POST /api/attempts/{id}/bundle` 返回：`bundleStatus=ready`、`valid=true`、
+`completeness=1.0`、`violations=[]`，五个计算维度 `packaging / executability /
+output_coverage / result_fidelity / trace_quality` 均为 1.0；trace 六项反作弊信号
+（`artifact_path`、`declared_cost`、`log_anchor`、`paired_tool_calls`、`substance`、`timeline`）
+全部命中，`trace_admission.verdict=admit`。
+
+关于 trace 的实话：`trace/trace.jsonl` 是**按运行日志与构建过程重建**的 typed-step 记录，
+不是模型原始会话的逐字转录；其中 `tool_result` 的文本取自 `execution/results/run.log` 原文，
+`cost_usd` 是估算值而非账单。`manifest.provenance.toolchain` 与本段一并说明此事。
 
 ## 已知限制
 

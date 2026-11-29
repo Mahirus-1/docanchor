@@ -54,6 +54,6 @@ SKILL.md
 
 ## 提交前 3 项自查
 
-1. `python scripts/verify_notes.py --doc execution/work/docmodel.json --notes execution/results/notes.json` → `pass`
+1. `python src/reproduce.py` → 末行 `verify=pass`；`verify.json` 里 anchor 45/45、quote 7/7、numbers 17/17、sections 12/12
 2. `arm_manifest.json` 的 `execution.artifacts[].path` 在 zip 内均存在（已校验）
 3. `SKILL.md` 的 frontmatter 只有 `name` 与 `description`（已校验，`name=docanchor`）

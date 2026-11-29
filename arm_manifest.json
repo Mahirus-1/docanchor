@@ -10,35 +10,37 @@
    "contract-bound result.json"
   ]
  },
- "entrypoint": "execution/src/reproduce.py",
+ "entrypoint": "src/reproduce.py",
  "environment": {
-  "dependencies": "standard library only (PyMuPDF/pdfplumber/pdftotext optional)",
+  "dependencies": "standard library only; PyMuPDF/pdfplumber/pdftotext used if present",
   "gpu_required": false,
   "python_version": "3.9+",
-  "estimated_runtime_minutes": 1
+  "estimated_runtime_minutes": 1,
+  "docker_image": "python:3.11-slim"
  },
  "execution": {
   "log_path": "execution/results/run.log",
   "exit_code": 0,
-  "ran_at": "2026-11-27T06:05:43Z",
-  "wall_time_s": 95,
+  "ran_at": "2026-11-29T13:13:16Z",
+  "wall_time_s": 14,
   "ran_by": "agent",
+  "mode": "offline_fixture",
   "artifacts": [
    {
     "id": "result_json",
     "path": "execution/results/result.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "5109cc4e5aa5238cde8c91ef5f955c15d7df9ec1756f7f5958cf1f7824054118",
-    "size_bytes": 41527
+    "checksum_sha256": "be802eade73e7559243d87c8fd5d69f26df664fcee9277944af0cf08d98d0163",
+    "size_bytes": 42465
    },
    {
     "id": "notes_json",
     "path": "execution/results/notes.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "2c812a32a4ec900fe23c6ef5d80bcffc56bfd4010748ae373a7f54ec462703da",
-    "size_bytes": 28943
+    "checksum_sha256": "c5e133ad4fe2e03961217083a6fc0201559b94a40a0b87137da6d86253290fd1",
+    "size_bytes": 30056
    },
    {
     "id": "notes_md",
@@ -53,16 +55,16 @@
     "path": "execution/results/summary.json",
     "type": "data",
     "format": "json",
-    "checksum_sha256": "e32b7e8bf75b043715e47f9ff14e6b6278661b70b2f35d8d911cfc757c41ca64",
-    "size_bytes": 365
+    "checksum_sha256": "44a7f25443450c4dc2092b661fd77446b78b7be5940bcb8973f18d0888e10494",
+    "size_bytes": 194
    },
    {
     "id": "run_log",
     "path": "execution/results/run.log",
     "type": "log",
     "format": "txt",
-    "checksum_sha256": "4dda3401b30fc332bb32e1215b672d8af43c749748f40b829b5905ba3e4c4848",
-    "size_bytes": 1460
+    "checksum_sha256": "97793a7103fa165db265b3efc5a3ca6a841543679457602affde1e94d1676ae1",
+    "size_bytes": 733
    }
   ]
  },
@@ -70,7 +72,6 @@
   {
    "name": "structured_notes",
    "type": "data",
-   "path": "execution/results/result.json",
    "produced_by": [
     "result_json",
     "notes_json"
@@ -80,15 +81,22 @@
   {
    "name": "human_readable_notes",
    "type": "data",
-   "path": "execution/results/notes.md",
    "produced_by": [
     "notes_md"
    ],
    "comparison_method": "custom"
   }
  ],
- "characterization": "characterization.json",
- "trace": "trace/trace.jsonl",
+ "characterization": {
+  "path": "characterization.json"
+ },
+ "trace": {
+  "files": [
+   "trace/trace.jsonl",
+   "traces/trace.jsonl"
+  ],
+  "step_count": 11
+ },
  "skills_used": [
   {
    "skill_id": "docanchor",
@@ -102,6 +110,7 @@
  "provenance": {
   "created_by": "agent",
   "platform": "workbuddy",
-  "toolchain": "docanchor/1.0"
+  "toolchain": "docanchor/1.0",
+  "trace_note": "trace rebuilt from results/run.log and the build record; not a raw model transcript"
  }
 }

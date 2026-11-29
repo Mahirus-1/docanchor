@@ -22,7 +22,8 @@
      "span_ids": [
       "s0005",
       "s0006"
-     ]
+     ],
+     "quote": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder."
     },
     {
      "text": "Transformer 仅基于注意力，不用循环与卷积。",
@@ -62,7 +63,8 @@
       "s0024",
       "s0025",
       "s0026"
-     ]
+     ],
+     "quote": "Recurrent models typically factor computation along the symbol positions of the input and output sequences."
     },
     {
      "text": "已有工作通过因子分解与条件计算提升效率，但顺序计算的约束仍在。",
@@ -94,7 +96,8 @@
      "span_ids": [
       "s0033",
       "s0034"
-     ]
+     ],
+     "quote": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks "
     },
     {
      "text": "Transformer 将这一算子数降为常数，代价是有效分辨率下降，需多头注意力补偿。",
@@ -126,7 +129,8 @@
      "span_ids": [
       "s0048",
       "s0050"
-     ]
+     ],
+     "quote": "Encoder: The encoder is composed of a stack of N = 6 identical layers."
     },
     {
      "text": "每个子层外接残差连接与层归一化，输出为 LayerNorm(x + Sublayer(x))；为便于残差，所有子层与嵌入层输出维度一致。",
@@ -431,7 +435,8 @@
     "status": "reported",
     "span_ids": [
      "s0009"
-    ]
+    ],
+    "quote": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU."
    },
    {
     "text": "模型更易并行、训练所需时间显著更少。",
@@ -439,7 +444,8 @@
     "span_ids": [
      "s0008",
      "s0251"
-    ]
+    ],
+    "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."
    }
   ],
   "limitations": {
@@ -1270,14 +1276,14 @@
   "status": "pass",
   "claims": 45,
   "anchored": 45,
-  "quotes_ok": 0,
-  "quote_checked": 0,
+  "quotes_ok": 7,
+  "quote_checked": 7,
   "numbers": 17,
   "numbers_supported": 17,
   "sections_expected": 12,
   "sections_noted": 12,
   "anchor_rate": 1.0,
-  "quote_exact_rate": null,
+  "quote_exact_rate": 1.0,
   "number_support_rate": 1.0,
   "section_coverage": 1.0,
   "hard": [],

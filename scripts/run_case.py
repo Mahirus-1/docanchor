@@ -299,7 +299,12 @@ def render_md(notes, doc):
 def cmd_finalize(args):
     work = os.path.abspath(args.work)
     meta_path = os.path.join(work, "case.json")
-    meta = jload(meta_path) if os.path.exists(meta_path) else {}
+    if os.path.exists(meta_path):
+        meta = jload(meta_path)
+    elif getattr(args, "case", None) and os.path.exists(args.case):
+        meta = jload(args.case)
+    else:
+        meta = {}
     case_id = meta.get("case_id") or args.case_id or "unknown"
     notes_path = args.notes or os.path.join(work, "notes.json")
     if not os.path.exists(notes_path):
@@ -332,7 +337,7 @@ def cmd_finalize(args):
     jdump(os.path.join(out_dir, "notes.json"), notes)
     open(os.path.join(out_dir, "notes.md"), "w", encoding="utf-8").write(render_md(notes, doc))
 
-    contract = meta.get("contract") or {}
+    contract = meta.get("contract") or contract_of(meta) or {}
     fields = contract_fields(contract)
     result, unmapped = {"case_id": case_id}, []
     for name, desc in fields:

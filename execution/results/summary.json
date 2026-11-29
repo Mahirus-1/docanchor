@@ -1,17 +1,12 @@
 {
  "status": "ok",
- "prep": "ok",
- "finalize": {
-  "status": "success",
-  "case_id": "demo-001",
-  "contract_fields": [
-   "章节摘要",
-   "论文卡片",
-   "知识点清单",
-   "证据定位"
-  ],
-  "unmapped": [],
-  "verify": "pass",
-  "out": "C:\\Users\\wjh1\\WorkBuddy\\2026-11-27-13-41-24\\submission\\execution\\results\\result.json"
- }
+ "mode": "offline_fixture",
+ "verify": "pass",
+ "unmapped": [],
+ "contract_fields": [
+  "章节摘要",
+  "论文卡片",
+  "知识点清单",
+  "证据定位"
+ ]
 }
